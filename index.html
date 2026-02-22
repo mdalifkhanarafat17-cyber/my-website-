@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DA Facebook PRO - Anti-Suspend</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; background-color: #f0f2f5; }
+        #activation-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 20000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+        .navbar { background-color: #2e7d32; color: white; display: flex; padding: 12px; font-size: 11px; font-weight: bold; overflow-x: auto; white-space: nowrap; position: fixed; top: 0; left: 0; right: 0; z-index: 10000; }
+        .navbar a { color: white; text-decoration: none; margin-right: 18px; text-transform: uppercase; }
+        .header { text-align: center; padding: 20px; background: white; border-bottom: 1px solid #ddd; margin-top: 45px; }
+        .logo { width: 80px; height: 80px; border-radius: 12px; border: 1px solid #1877f2; object-fit: cover; }
+        h1 { margin: 0; color: #1877f2; font-size: 22px; }
+        .container { padding: 15px; max-width: 400px; margin: auto; width: 100%; }
+        .btn { color: white; padding: 14px; width: 100%; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; margin-bottom: 10px; display: block; text-decoration: none; text-align: center; cursor: pointer; }
+        .blue { background-color: #1877f2; }
+        .green { background-color: #42b72a; }
+        .lock-input { padding: 12px; width: 85%; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 15px; text-align: center; font-size: 18px; }
+        /* Timer Style */
+        #timer-display { background: #ffeb3b; color: #000; padding: 5px; text-align: center; font-weight: bold; font-size: 14px; margin-top: 45px; border-bottom: 2px solid #fbc02d; }
+    </style>
+</head>
+<body>
+
+    <div id="activation-screen">
+        <img src="https://i.ibb.co.com/k2rBBCjg/images.png" width="80" style="margin-bottom:20px;">
+        <h2>Admin Permission Required</h2>
+        <p>Password changes every day at 12:00 AM.</p>
+        <input type="text" id="access-key" class="lock-input" placeholder="Enter Today's Code">
+        <button class="btn blue" onclick="checkAccess()">Activate App</button>
+        <a href="https://t.me/DA_Suppport" target="_blank" class="btn green">Request Access (@DA_Suppport)</a>
+    </div>
+
+    <div id="main-app" style="display:none;">
+        <div id="timer-display">Access expires in: --h --m --s</div>
+        <div class="navbar">
+            <a href="/">HOME</a>
+            <a href="https://p.facebook.com/settings/security/two_factor/setup/intro" target="_blank">2FA KEY</a>
+            <a href="https://t.me/DA_Suppport" target="_blank">ADMIN</a>
+        </div>
+
+        <div class="header">
+            <img src="https://i.ibb.co.com/k2rBBCjg/images.png" alt="Logo" class="logo">
+            <h1>DA Facebook PRO</h1>
+        </div>
+
+        <div class="container">
+            <a href="https://mbasic.facebook.com/reg/" class="btn blue" target="_blank">Create Anti-Suspend ID</a>
+            <p style="text-align:center; font-weight:bold; color:#555; margin-top:20px;">--- PREMIUM SERVERS ---</p>
+            <a href="https://temp-mail.org/" target="_blank" class="btn green">SERVER 1</a>
+            <a href="https://mail.tm/" target="_blank" class="btn green">SERVER 2</a>
+            <a href="https://10minutemail.com/" target="_blank" class="btn green">SERVER 3</a>
+            <a href="https://tempmail.plus/" target="_blank" class="btn green">SERVER 4</a>
+        </div>
+    </div>
+
+    <script>
+        function getAutoCode() {
+            const now = new Date();
+            return "DA" + now.getDate() + (now.getMonth() + 1);
+        }
+
+        function checkAccess() {
+            const userInput = document.getElementById('access-key').value;
+            const correctCode = getAutoCode();
+
+            if(userInput === correctCode) {
+                const expiryTime = new Date().setHours(23, 59, 59, 999); 
+                localStorage.setItem('da_pro_access', expiryTime);
+                localStorage.setItem('da_pro_key', correctCode);
+                showApp();
+                startTimer();
+            } else {
+                alert("Invalid Code! Contact admin.");
+            }
+        }
+
+        function showApp() {
+            document.getElementById('activation-screen').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+        }
+
+        function startTimer() {
+            const timerElement = document.getElementById('timer-display');
+            setInterval(() => {
+                const now = new Date().getTime();
+                const expiry = localStorage.getItem('da_pro_access');
+                const distance = expiry - now;
+
+                if (distance < 0) {
+                    localStorage.clear();
+                    location.reload();
+                    return;
+                }
+
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                timerElement.innerText = "Access expires in: " + hours + "h " + minutes + "m " + seconds + "s";
+            }, 1000);
+        }
+
+        window.onload = function() {
+            const savedAccess = localStorage.getItem('da_pro_access');
+            const savedKey = localStorage.getItem('da_pro_key');
+            const currentTime = new Date().getTime();
+            const todayCode = getAutoCode();
+            
+            if(savedAccess && currentTime < savedAccess && savedKey === todayCode) {
+                showApp();
+                startTimer();
+            } else {
+                localStorage.clear();
+            }
+        }
+    </script>
+</body>
+</html>
